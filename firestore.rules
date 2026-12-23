@@ -1,0 +1,61 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isEditor() {
+      return request.auth != null
+        && request.auth.uid in [
+          "p7i1y7LYsjMg7kzvaY5Icg0ecdB3",
+          "8LUlmO0NIofrwui7cttfE8x1YXj1"
+        ];
+    }
+
+    function validPainting(paintingId) {
+      return request.resource.data.keys().hasAll([
+          "id",
+          "slug",
+          "name",
+          "description",
+          "contact",
+          "imageUrl",
+          "imageHint",
+          "year"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "id",
+          "slug",
+          "name",
+          "description",
+          "contact",
+          "imageUrl",
+          "imageHint",
+          "year"
+        ])
+        && request.resource.data.id == paintingId
+        && request.resource.data.id is string
+        && request.resource.data.slug is string
+        && request.resource.data.slug.size() > 0
+        && request.resource.data.slug.size() <= 100
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 1000
+        && request.resource.data.contact is string
+        && request.resource.data.contact.size() <= 40
+        && request.resource.data.imageUrl is string
+        && request.resource.data.imageUrl.size() <= 2048
+        && request.resource.data.imageHint is string
+        && request.resource.data.imageHint.size() <= 120
+        && request.resource.data.year is int
+        && request.resource.data.year >= 1000
+        && request.resource.data.year <= 9999;
+    }
+
+    match /paintings/{paintingId} {
+      allow read: if true;
+      allow create, update: if isEditor() && validPainting(paintingId);
+      allow delete: if isEditor();
+    }
+  }
+}

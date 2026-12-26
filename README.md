@@ -22,12 +22,3 @@ The public site remains hosted on Vercel. Firebase Authentication signs in the e
 
 Keep the Firebase project on Spark. Do not enable Firebase Storage or deploy the site through Firebase Hosting for this setup.
 
-# I need to:
-What does slug means
-
-See how to integrate the changes i made to the page in production 
-
-Change the Logo for One more Personal
-
-Look up what does it means those error that my console its giving me
-
